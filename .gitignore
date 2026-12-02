@@ -219,6 +219,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Local copies of experiment results (kept on Google Drive)
-data/
+# Local copies of experiment results (kept on Google Drive). Root only: docs/data/ is the website's data.
+/data/
 .DS_Store
