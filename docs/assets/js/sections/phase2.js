@@ -1,6 +1,6 @@
 // Section 07: Phase 2, inside the model (Notebook 05). Everything here is read from phase2.json, which only a real
 // export writes (the appendix of Notebook 05), so a demo run shows the empty notes instead of charts.
-import { SYMBOL, register, theme, layout, axis, draw, empty, fmt, pct, mean, h, wilson } from "../plot.js";
+import { SYMBOL, register, theme, layout, axis, draw, empty, fmt, pct, mean, median, h, wilson, narrow } from "../plot.js";
 
 const NONE = "No Phase 2 results in this run. Run Notebook 05 and its export cell (appendix), then copy the files " +
   "into <code>docs/data/</code>.";
@@ -126,43 +126,71 @@ function detection({ p, models, color }) {
 
 // ---------- 7.3 last-layer paths ----------
 function paths({ p, models, ui }) {
-  const el = $("chart-p2-paths");
+  const el = $("chart-p2-paths"), sel = $("p2-paths-select");
+  const failed = (m, id) => p.outcome[m.key][id] !== "correct";
+  fillSelect(sel, ids(p.paths[models[0].key].points), (id) => `#${id} · ${outcomeTag(p, models, id)}`, 3);
+  sel.onchange = render;
   const caption = models.map((m) => {
     const c = p.paths[m.key]?.cosine || [];
     return `${m.label}: ` + c.map((g) => `${g.outcome.toLowerCase()} (${g.n}) ${fmt(g.median[Math.floor(g.median.length / 2)], 2)} → ${fmt(g.median.at(-1), 2)}`).join(", ");
   }).join("; ");
   $("p2-paths-caption").textContent =
-    "One line per answer: the last layer at 0%, 10%, … 100% of the reasoning (ring = end of the prompt, dot = end), " +
-    "projected with one PCA per model. Median cosine distance from the end of the prompt at 50% → 100% of the reasoning " +
-    `(0 = same direction, 1 = unrelated): ${caption}. Click a line to read the problem.`;
+    "The last layer at 0%, 10%, … 100% of the reasoning, projected with one PCA per model. Faint: one line per answer. " +
+    "Bold: the median path of the correct and of the failed answers, from the end of the prompt (ring) to the end of the " +
+    "reasoning (arrow); black: the picked problem. Median cosine distance from the end of the prompt at 50% → 100% of the " +
+    `reasoning (0 = same direction, 1 = unrelated): ${caption}. Click a line to read the problem.`;
+
+  // One path drawn bold: ring at the end of the prompt, small dots at the checkpoints, arrow at the end
+  const bold = (t, pts, color, width, extra) => {
+    const last = pts.length - 1;
+    return { type: "scatter", mode: "lines+markers", x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), line: { color, width },
+      marker: { symbol: pts.map((_, j) => (j === last ? "arrow" : "circle")), angleref: "previous", color: pts.map((_, j) => (j ? color : t.page)),
+        size: pts.map((_, j) => (j === last ? 14 : j ? width + 3 : 11)), line: { color: pts.map((_, j) => (j ? t.page : color)), width: pts.map((_, j) => (j ? 1 : 2.5)) } },
+      ...extra };
+  };
 
   function render() {
-    const t = theme();
-    const pn = panels(models.length);
-    const lay = layout(t, { margin: { l: 48, r: 16, t: 34, b: 52 }, annotations: [], showlegend: true,
-      legend: { ...layout(t).legend, y: -0.2, yanchor: "top" } });
+    const t = theme(), stack = narrow(), pick = Number(sel.value);
+    el.style.height = stack ? "820px" : "460px";
+    const lay = layout(t, { grid: { rows: stack ? models.length : 1, columns: stack ? 1 : models.length, pattern: "independent", xgap: 0.08, ygap: 0.2 },
+      margin: { l: 48, r: 16, t: 34, b: 52 }, annotations: [], showlegend: true, legend: { ...layout(t).legend, y: stack ? -0.08 : -0.18, yanchor: "top" } });
     const traces = [];
     models.forEach((m, k) => {
-      const d = p.paths[m.key];
-      lay[pn[k].xKey] = axis(t, { domain: pn[k].domain, anchor: pn[k].y, title: `PC 1 (${pct(d.variance[0], 1)})`, zeroline: false });
-      lay[pn[k].yKey] = axis(t, { anchor: pn[k].x, title: `PC 2 (${pct(d.variance[1], 1)})`, zeroline: false });
-      lay.annotations.push(panelTitle(t, pn[k], m.label));
-      const order = ids(d.points).sort((a, b) => (p.outcome[m.key][a] === "correct" ? 0 : 1) - (p.outcome[m.key][b] === "correct" ? 0 : 1));
-      for (const id of order) {
-        const pts = d.points[id], o = p.outcome[m.key][id], ok = o === "correct";
-        const c = ok ? t.outcome.correct : t.outcome.wrong;
-        traces.push({ type: "scatter", mode: "lines+markers", xaxis: pn[k].x, yaxis: pn[k].y, x: pts.map((q) => q[0]), y: pts.map((q) => q[1]),
-          opacity: ok ? 0.35 : 0.9, line: { color: c, width: 1.2 }, legendgroup: ok ? "ok" : "bad",
-          name: ok ? "correct" : "wrong or cut off", showlegend: k === 0 && id === order.find((j) => (p.outcome[m.key][j] === "correct") === ok),
-          marker: { color: c, size: pts.map((_, j) => (j === pts.length - 1 ? 8 : 4)) }, customdata: pts.map((_, j) => [id, j * 10, o]),
-          hovertemplate: `${m.label} #%{customdata[0]} · %{customdata[2]}<br>%{customdata[1]}% of the reasoning<extra></extra>` });
+      const d = p.paths[m.key], ax = k ? String(k + 1) : "", on = { xaxis: `x${ax}`, yaxis: `y${ax}` };
+      lay[`xaxis${ax}`] = axis(t, { title: `PC 1 (${pct(d.variance[0], 1)})`, zeroline: false });
+      lay[`yaxis${ax}`] = axis(t, { title: `PC 2 (${pct(d.variance[1], 1)})`, zeroline: false });
+      lay.annotations.push({ text: `<b>${m.label}</b>`, xref: `x${ax} domain`, yref: `y${ax} domain`, x: 0, y: 1.02, xanchor: "left",
+        yanchor: "bottom", showarrow: false, font: { size: 13, color: t.ink } });
+      const answer = `${m.label} #%{customdata[0]} · %{customdata[2]}<br>%{customdata[1]}% of the reasoning<extra></extra>`;
+      for (const id of ids(d.points)) {
+        const pts = d.points[id], bad = failed(m, id);
+        traces.push({ type: "scatter", mode: "lines", ...on, x: pts.map((q) => q[0]), y: pts.map((q) => q[1]),
+          line: { color: bad ? t.outcome.wrong : t.outcome.correct, width: 1 }, opacity: bad ? 0.22 : 0.1,
+          legendgroup: bad ? "bad" : "ok", showlegend: false, customdata: pts.map((_, j) => [id, j * 10, p.outcome[m.key][id]]), hovertemplate: answer });
       }
-      const starts = order.map((id) => d.points[id][0]);
-      traces.push({ type: "scatter", mode: "markers", xaxis: pn[k].x, yaxis: pn[k].y, x: starts.map((q) => q[0]), y: starts.map((q) => q[1]),
-        marker: { size: 9, color: t.page, line: { color: t.ink, width: 1.5 } }, name: "end of the prompt", legendgroup: "start",
-        showlegend: k === 0, hoverinfo: "skip" });
+      for (const bad of [false, true]) {
+        const group = ids(d.points).filter((id) => failed(m, id) === bad);
+        if (!group.length) continue;
+        const mid = d.points[group[0]].map((_, j) => [0, 1].map((c) => median(group.map((id) => d.points[id][j][c]))));
+        const what = bad ? "wrong or cut off" : "correct";
+        if (!bad) {   // name the two ends once, above or below the point, away from the cloud in between
+          const cy = mean(mid.slice(1, -1).map((q) => q[1]));
+          for (const [q, text] of [[mid[0], "end of the prompt"], [mid.at(-1), "end of the reasoning"]]) {
+            lay.annotations.push({ text, xref: `x${ax}`, yref: `y${ax}`, x: q[0], y: q[1], showarrow: false, font: { size: 12, color: t.ink2 },
+              yanchor: q[1] > cy ? "bottom" : "top", yshift: q[1] > cy ? 9 : -9, bgcolor: t.page });
+          }
+        }
+        traces.push(bold(t, mid, bad ? t.outcome.wrong : t.outcome.correct, 3.5, { ...on, name: `${what} · median path`,
+          legendgroup: bad ? "bad" : "ok", showlegend: k === 0, customdata: mid.map((_, j) => [null, j * 10]),
+          hovertemplate: `${m.label} · median of ${group.length} ${what} answers<br>%{customdata[1]}% of the reasoning<extra></extra>` }));
+      }
+      const pts = d.points[pick];
+      if (pts) {
+        traces.push(bold(t, pts, t.ink, 2, { ...on, name: `#${pick} (picked)`, legendgroup: "pick", showlegend: k === 0,
+          customdata: pts.map((_, j) => [pick, j * 10, p.outcome[m.key][pick]]), hovertemplate: answer }));
+      }
     });
-    draw(el, traces, lay, { onClick: (pt) => pt.customdata && ui.openProblem(pt.customdata[0]) });
+    draw(el, traces, lay, { onClick: (pt) => pt.customdata?.[0] != null && ui.openProblem(pt.customdata[0]) });
   }
   register("p2-paths", render);
 }
