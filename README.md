@@ -72,6 +72,7 @@ two models show the effect of that training.
 │   └── phase2_ai_interactions.md   GenAI record, Phase II (Dal Bosco, Bhattarai)
 ├── ai_reflection_midpoint.md       reflection on GenAI use in Phase I
 ├── VIS4AI_intermediate_results_TheFIinalGroup.pptx   slides of the intermediate presentation
+├── VIS4AI_final_results_TheFinalGroup.pptx          slides of the final presentation
 ├── requirements.txt                Python dependencies
 ├── team-info.json, workload.json   team members, student IDs, workload
 └── LICENSE
