@@ -1,5 +1,5 @@
 # AI-VisualizationProject-TheFinalGroup
-Can a small reaseasoning model solve grade-school math problems?
+Can a small reasoning model solve grade-school math problems?
 
 ## Notebooks
 
