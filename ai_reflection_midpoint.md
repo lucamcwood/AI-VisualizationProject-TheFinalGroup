@@ -1,7 +1,10 @@
-# Reflection on GenAI Usage (AI-aided pair)
+# AI Reflection at Midpoint (Phase I)
+
+**AI-aided pair in Phase I:** Adrian Lehrner (k11829259) and Christian Kühberger (k11919229)  
+Without AI in Phase I: Luca Dal Bosco (k1429762) and Nikesh Bhattarai (k12450057)
 
 Failure patterns and best practices we observed while using generative AI (Claude Code) for the analysis and visualizations.
-The individual interactions they are based on are listed in [`AI_INTERACTION_RECORD_PHASE1.md`](AI_INTERACTION_RECORD_PHASE1.md). Entries marked _TODO_ are for the team to fill in.
+The individual interactions they are based on are listed in [`ai-interactions/phase1_ai_interactions.md`](ai-interactions/phase1_ai_interactions.md). Entries marked _TODO_ are for the team to fill in.
 
 ## 1. Failure patterns of AI assistance
 

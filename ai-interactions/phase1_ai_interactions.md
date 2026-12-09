@@ -1,8 +1,11 @@
 # AI Interaction Record — Phase I (AI-aided pair)
 
+**AI-aided pair in Phase I:** Adrian Lehrner (k11829259) and Christian Kühberger (k11919229)  
+Without AI in Phase I: Luca Dal Bosco (k1429762) and Nikesh Bhattarai (k12450057)
+
 Record of the important prompts, what the AI suggested, and which suggestions we accepted, modified or rejected and why.
 Tool: Claude Code (Claude Opus 5.5; from entry 9 on Claude Fable 5.2). Entries marked _TODO_ are for the team to fill in.
-The reflection on what worked and what did not is in [`GENAI_REFLECTION.md`](GENAI_REFLECTION.md).
+The reflection on what worked and what did not is in [`ai_reflection_midpoint.md`](../ai_reflection_midpoint.md).
 
 ## 1. Interaction log
 

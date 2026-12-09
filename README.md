@@ -98,9 +98,9 @@ Goal: Design a visualization that helps you observe patterns in what goes in and
 ## AI usage
 
 The use of generative AI is documented in these files:
-- [`AI_INTERACTION_RECORD_PHASE1.md`](AI_INTERACTION_RECORD_PHASE1.md): AI interaction record for Phase I (prompts, suggestions, what was accepted or changed and why)
-- [`AI_INTERACTION_RECORD_PHASE2.md`](AI_INTERACTION_RECORD_PHASE2.md): AI interaction record for Phase II (the website)
-- [`GENAI_REFLECTION.md`](GENAI_REFLECTION.md): reflection on GenAI usage (failure patterns, best practices)
+- [`ai-interactions/phase1_ai_interactions.md`](ai-interactions/phase1_ai_interactions.md): AI interaction record for Phase I (AI-aided: Lehrner, Kühberger) (prompts, suggestions, what was accepted or changed and why)
+- [`ai-interactions/phase2_ai_interactions.md`](ai-interactions/phase2_ai_interactions.md): AI interaction record for Phase II, the website (AI-aided: Dal Bosco, Bhattarai)
+- [`ai_reflection_midpoint.md`](ai_reflection_midpoint.md): reflection on GenAI usage in Phase I (failure patterns, best practices)
 
 
 ## To do / Brainstorm ideas
