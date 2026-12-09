@@ -6,7 +6,7 @@
 # (used to mount Google Drive) is only available inside Colab.
 
 torch>=2.1
-transformers>=4.56
+transformers>=5.24
 accelerate>=0.33
 datasets>=2.20
 pandas>=2.0

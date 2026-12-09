@@ -2,13 +2,6 @@
   "default": "demo_run_4",
   "runs": [
     {
-      "run_id": "demo_seed_7",
-      "label": "Demo · second seed (synthetic)",
-      "written": "2026-11-12 10:05:00",
-      "n_problems": 50,
-      "placeholder": true
-    },
-    {
       "run_id": "demo_run_4",
       "label": "Demo · run_4 outcomes, synthetic metrics",
       "written": "2026-11-08 15:40:00",

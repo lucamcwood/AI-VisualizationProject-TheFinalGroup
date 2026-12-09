@@ -1,0 +1,319 @@
+{
+ "_about": "Hand-made labels of run_4 from Notebook 03 (failure types, case studies, reworded questions, featured repetition maps and value lanes), in the website's format. export_for_web.py adds them to an export with labels_file=\"labels_run_4.json\".",
+ "failures": {
+  "types": [
+   "misread a number",
+   "misunderstood the story",
+   "ambiguous question",
+   "made-up code output",
+   "went in circles (cut off)",
+   "repeated itself (cut off)"
+  ],
+  "items": [
+   {
+    "model": "r1-distill",
+    "id": 3,
+    "type": "misread a number",
+    "evidence": "restates the question as '3 sprints a week': 3 × 60 = 180"
+   },
+   {
+    "model": "qwen-math",
+    "id": 3,
+    "type": "misread a number",
+    "evidence": "sprints_per_week = 3: 3 × 60 = 180"
+   },
+   {
+    "model": "qwen-math",
+    "id": 4,
+    "type": "misread a number",
+    "evidence": "takes 3 cups per chicken per *meal* (not per day): 180 − 40 = 140"
+   },
+   {
+    "model": "r1-distill",
+    "id": 7,
+    "type": "misunderstood the story",
+    "evidence": "reads 40% as 'halfway' and adds a second 20-min restart: 100 + 20 + 20"
+   },
+   {
+    "model": "qwen-math",
+    "id": 7,
+    "type": "misunderstood the story",
+    "evidence": "plans a 'second restart': 140"
+   },
+   {
+    "model": "qwen-math",
+    "id": 8,
+    "type": "misunderstood the story",
+    "evidence": "adds the drive back home to the distance away: 180 + 15 + 120 = 315"
+   },
+   {
+    "model": "r1-distill",
+    "id": 12,
+    "type": "ambiguous question",
+    "evidence": "finds that year 13 is the first year with profit, but answers 12 (break-even)"
+   },
+   {
+    "model": "qwen-math",
+    "id": 12,
+    "type": "ambiguous question",
+    "evidence": "break-even 90 / 7.5 = 12, while the gold answer counts the first year with profit"
+   },
+   {
+    "model": "r1-distill",
+    "id": 37,
+    "type": "ambiguous question",
+    "evidence": "the question says he sells *all* his toys, so it answers 0 sets left"
+   },
+   {
+    "model": "qwen-math",
+    "id": 11,
+    "type": "made-up code output",
+    "evidence": "correct code, but writes the output 716 (true result 694)"
+   },
+   {
+    "model": "qwen-math",
+    "id": 17,
+    "type": "made-up code output",
+    "evidence": "correct code, but writes the output 52500 (true result 57500)"
+   },
+   {
+    "model": "qwen-math",
+    "id": 26,
+    "type": "made-up code output",
+    "evidence": "correct code, but writes the output 234.0 (true result 243, digits swapped)"
+   },
+   {
+    "model": "r1-distill",
+    "id": 4,
+    "type": "went in circles (cut off)",
+    "evidence": "unsure if 3 cups are per meal or per day, keeps re-deciding until 8192 tokens"
+   },
+   {
+    "model": "r1-distill",
+    "id": 8,
+    "type": "went in circles (cut off)",
+    "evidence": "tries 20, 115, … miles and re-reads the question until 8192 tokens"
+   },
+   {
+    "model": "r1-distill",
+    "id": 21,
+    "type": "went in circles (cut off)",
+    "evidence": "mixes up whose son it is and keeps finding contradictions until 8192 tokens"
+   },
+   {
+    "model": "qwen-math",
+    "id": 21,
+    "type": "repeated itself (cut off)",
+    "evidence": "sets up a contradicting equation and restarts the same steps until 2048 tokens"
+   },
+   {
+    "model": "qwen-math",
+    "id": 37,
+    "type": "repeated itself (cut off)",
+    "evidence": "writes the same sentence over and over until 2048 tokens"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": 3,
+   "title": "Misread a number: both drop “3 times”",
+   "key": [
+    "3 sprints 3 times a week"
+   ],
+   "quotes": {
+    "r1-distill": {
+     "text": "First, the problem says he runs 3 sprints a week.",
+     "marks": [
+      {
+       "text": "3 sprints a week",
+       "tone": "bad"
+      }
+     ]
+    },
+    "qwen-math": {
+     "text": "sprints_per_week = 3",
+     "marks": [
+      {
+       "text": "sprints_per_week = 3",
+       "tone": "bad"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "title": "Misunderstood the story: both invent a second restart",
+   "key": [
+    "40% of the way through",
+    "restart the download from the beginning"
+   ],
+   "quotes": {
+    "r1-distill": {
+     "text": "But halfway through the download, Windows forces her to restart the process because of some updates.",
+     "marks": [
+      {
+       "text": "halfway through",
+       "tone": "bad"
+      }
+     ]
+    },
+    "qwen-math": {
+     "text": "4. Add the time for the second restart.",
+     "marks": [
+      {
+       "text": "second restart",
+       "tone": "bad"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 12,
+   "title": "Ambiguous question: R1 finds the gold answer 13 and still answers 12",
+   "key": [
+    "before he starts earning money"
+   ],
+   "quotes": {
+    "r1-distill": {
+     "text": "So, n=13 is the first integer where Total cash flow is positive.",
+     "marks": [
+      {
+       "text": "n=13",
+       "tone": "good"
+      }
+     ]
+    },
+    "qwen-math": {
+     "text": "Divide the initial cost by the annual net profit.",
+     "marks": [
+      {
+       "text": "Divide the initial cost by the annual net profit",
+       "tone": "bad"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 37,
+   "title": "Ambiguous question: “sell all his toys”, but how many are left?",
+   "key": [
+    "plans to sell all his toys",
+    "How many lego sets does he still have?"
+   ],
+   "quotes": {
+    "r1-distill": {
+     "text": "Wait, but the problem says he has 13 lego sets, so if he sells all of them, he has 0 left.",
+     "marks": [
+      {
+       "text": "if he sells all of them, he has 0 left",
+       "tone": "bad"
+      }
+     ]
+    },
+    "qwen-math": {
+     "text": "This means he must have sold all his lego sets and had $30 left before buying the video games.",
+     "marks": [
+      {
+       "text": "This means he must have sold all his lego sets and had $30 left before buying the video games.",
+       "tone": "bad"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 11,
+   "title": "Made-up code output: Qwen writes correct code, then invents its result",
+   "key": [],
+   "quotes": {
+    "r1-distill": {
+     "text": "$204 (donuts) + $160 (cupcakes) + $330 (cheesecakes)",
+     "marks": [
+      {
+       "text": "$204",
+       "tone": "good"
+      },
+      {
+       "text": "$160",
+       "tone": "good"
+      },
+      {
+       "text": "$330",
+       "tone": "good"
+      }
+     ]
+    },
+    "qwen-math": {
+     "text": "output: 716",
+     "marks": [
+      {
+       "text": "716",
+       "tone": "bad"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "reworded": {
+  "3": "James runs 3 sprints per session, and he does 3 sessions every week. Each sprint is 60 meters. How many total meters does he run a week?",
+  "4": "Every day, Wendi gives each of her chickens three cups of feed in total, split over three meals. In the morning, she gives her flock 15 cups of feed. In the afternoon, she gives them another 25 cups. She has 20 chickens. How many cups of feed does she need to give them in the final meal of the day?",
+  "7": "Carla is downloading a 200 GB file at 2 GB/minute. When 40% of the file is downloaded, Windows restarts the computer, which takes 20 minutes. After the restart she downloads the whole file again from the beginning, without any interruption. How many minutes does it take in total, from the start until the download is finished?",
+  "12": "Carlos is planting a lemon tree. The tree costs $90 to plant. Each year it grows 7 lemons, which he sells for $1.5 each. It costs $3 a year to water and feed the tree. After how many years will he have earned more money from the tree than he has spent on it?",
+  "37": "John has 13 lego sets. He sells some of them for $15 each and uses all of that money to buy 8 video games for $20 each, after which he has $5 left. How many lego sets does he still have?"
+ },
+ "repetition_featured": [
+  {
+   "model": "r1-distill",
+   "id": 30,
+   "label": "correct, its longest output"
+  },
+  {
+   "model": "r1-distill",
+   "id": 4,
+   "label": "cut off, went in circles"
+  },
+  {
+   "model": "r1-distill",
+   "id": 8,
+   "label": "cut off, went in circles"
+  },
+  {
+   "model": "r1-distill",
+   "id": 21,
+   "label": "cut off, went in circles"
+  },
+  {
+   "model": "qwen-math",
+   "id": 21,
+   "label": "cut off, repeated itself"
+  },
+  {
+   "model": "qwen-math",
+   "id": 37,
+   "label": "cut off, repeated itself"
+  }
+ ],
+ "value_lanes_featured": [
+  {
+   "id": 30,
+   "label": "correct: its longest thinking"
+  },
+  {
+   "id": 12,
+   "label": "wrong: considers the correct 13, answers 12"
+  },
+  {
+   "id": 7,
+   "label": "wrong: never states the correct 160 as a result"
+  },
+  {
+   "id": 8,
+   "label": "cut off: tries many distances, then runs out"
+  }
+ ]
+}

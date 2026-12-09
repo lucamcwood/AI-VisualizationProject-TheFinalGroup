@@ -218,7 +218,8 @@ def write_bundle(out_dir, bundle, make_default=True):
     write_json(run_dir / "problems.json", bundle["problems"])
     write_csv(run_dir / "results.csv", RESULT_COLUMNS, bundle["results"])
     for key, name in [("failures", "failures.json"), ("cases", "cases.json"), ("repetition", "repetition.json"),
-                      ("value_lanes", "value_lanes.json"), ("logit_lens", "logit_lens.json")]:
+                      ("value_lanes", "value_lanes.json"), ("logit_lens", "logit_lens.json"),
+                      ("phase2", "phase2.json")]:
         if bundle.get(key):
             write_json(run_dir / name, bundle[key])
             files.append(name)
@@ -248,7 +249,8 @@ def write_bundle(out_dir, bundle, make_default=True):
 
 def export_run(results_dir, out_dir="docs/data", run_id=None, label=None, description="", labels=None,
                failures=None, failure_types=None, cases=None, reworded=None,
-               repetition_maps=None, value_lanes=None, make_default=True, zip_path=None):
+               repetition_maps=None, value_lanes=None, labels_file=None, phase2=None, make_default=True,
+               zip_path=None):
     """Serialize one run folder for the website.
 
     results_dir      run folder of Notebook 01 (contains <model>.jsonl and parameters.txt)
@@ -260,6 +262,9 @@ def export_run(results_dir, out_dir="docs/data", run_id=None, label=None, descri
     reworded         Notebook 03's REWORDED: {id: clearer question}
     repetition_maps  Notebook 03's MAPS: [(model, id, label), ...] repetition maps to feature first
     value_lanes      Notebook 03's LANE_IDS: [(id, label), ...] value lanes to feature first
+    labels_file      JSON with the hand-made labels in the website's format (e.g. labels_run_4.json); used for
+                     whatever of failures / cases / reworded / featured maps and lanes is not passed directly
+    phase2           Notebook 05's Phase 2 results (written as phase2.json, see export_phase2 in Notebook 05)
     zip_path         also write a .zip of out_dir (handy for files.download in Colab)
     """
     results_dir = Path(results_dir)
@@ -270,6 +275,9 @@ def export_run(results_dir, out_dir="docs/data", run_id=None, label=None, descri
     if not keys:
         raise FileNotFoundError(f"No <model>.jsonl files in {results_dir}")
     labels = labels or {}
+    hand = json.loads(Path(labels_file).read_text(encoding="utf-8")) if labels_file else {}
+    if reworded is None and hand.get("reworded"):
+        reworded = {int(k): v for k, v in hand["reworded"].items()}
 
     models, alias = [], {}
     for k in keys:
@@ -331,6 +339,10 @@ def export_run(results_dir, out_dir="docs/data", run_id=None, label=None, descri
     if failures:
         items = [dict(model=model_key(m), id=int(i), type=t, evidence=e) for m, i, t, e in failures]
         bundle["failures"] = dict(types=list(failure_types or dict.fromkeys(i["type"] for i in items)), items=items)
+    if not failures and hand.get("failures"):
+        bundle["failures"] = hand["failures"]
+    if not cases and hand.get("cases"):
+        bundle["cases"] = hand["cases"]
     if cases:
         bundle["cases"] = [dict(id=int(c["id"]), title=c["title"], key=list(c.get("key", [])),
                                 quotes={model_key(m): dict(text=q, marks=[dict(text=s, tone=tone(col)) for s, col in marks])
@@ -338,7 +350,7 @@ def export_run(results_dir, out_dir="docs/data", run_id=None, label=None, descri
                            for c in cases]
 
     # --- repetition maps (all outputs; the featured ones are listed first on the website) ---
-    featured = [dict(model=model_key(m), id=int(i), label=l) for m, i, l in (repetition_maps or [])]
+    featured = [dict(model=model_key(m), id=int(i), label=l) for m, i, l in (repetition_maps or [])]         or hand.get("repetition_featured", [])
     bundle["repetition"] = dict(featured=featured, maps=rep_maps)
 
     # --- value lanes of the thinking model ---
@@ -348,8 +360,8 @@ def export_run(results_dir, out_dir="docs/data", run_id=None, label=None, descri
             r = next(x for x in results if x["model"] == thinker and x["id"] == p["id"])
             think_tokens, values = computed_values(outputs[(thinker, p["id"])], r["n_tokens"])
             lanes[str(p["id"])] = dict(think_tokens=think_tokens, values=values)
-        bundle["value_lanes"] = dict(model=thinker, featured=[dict(id=int(i), label=l) for i, l in (value_lanes or [])],
-                                     problems=lanes)
+        featured = [dict(id=int(i), label=l) for i, l in (value_lanes or [])] or hand.get("value_lanes_featured", [])
+        bundle["value_lanes"] = dict(model=thinker, featured=featured, problems=lanes)
 
     # --- Experiment A: early answering + layer read-out ---
     early = load_jsonl(results_dir / EARLY_FILE)
@@ -383,6 +395,9 @@ def export_run(results_dir, out_dir="docs/data", run_id=None, label=None, descri
                   outcome=outcome(r["finished"], r.get("answer"), r.get("correct")), n_tokens=r.get("n_tokens"))
              for r in reword], key=lambda r: (r["model"], r["id"], r["wording"], r["sample"]))
 
+    if phase2:
+        bundle["phase2"] = phase2
+
     run_dir = write_bundle(out_dir, bundle, make_default=make_default)
     print(f"Exported {run_id}: {len(problems)} problems x {len(models)} models -> {run_dir}")
     print("  files:", ", ".join(json.loads((run_dir / "meta.json").read_text(encoding="utf-8"))["files"]))
@@ -398,6 +413,7 @@ if __name__ == "__main__":
     parser.add_argument("results_dir", help="run folder written by Notebook 01")
     parser.add_argument("--out", default="docs/data", help="output folder (default: docs/data)")
     parser.add_argument("--label", help="name of the run on the website")
+    parser.add_argument("--labels", help="hand-made labels in the website's format, e.g. labels_run_4.json")
     parser.add_argument("--no-default", action="store_true", help="do not make this run the one shown first")
     args = parser.parse_args()
-    export_run(args.results_dir, args.out, label=args.label, make_default=not args.no_default)
+    export_run(args.results_dir, args.out, label=args.label, labels_file=args.labels, make_default=not args.no_default)

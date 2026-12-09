@@ -2,14 +2,12 @@
 
     python tools/make_demo_data.py
 
-Two demo runs are written, both flagged `placeholder: true` (the website then shows a "demo data" banner):
+One demo run is written, flagged `placeholder: true` (the website then shows a "demo data" banner):
 
 * demo_run_4: the gold answers, both models' answers and outcomes, the failure labels, the case studies and the
   reworded questions are those of run_4 (copied from the outputs of Notebooks 01 and 03). Every other number
   (tokens, times, positions in the thinking, repetition, probabilities, layer read-out) is SYNTHETIC, drawn to
   roughly match the summary statistics printed in the notebooks. Most question texts are placeholders.
-* demo_seed_7: a fully synthetic second run without the Notebook 03 experiments. It shows the run switcher and
-  how the website handles a run that has fewer files.
 
 Run export_for_web.py on a real run folder to replace them (and delete the demo folders from docs/data/runs/).
 """
@@ -320,22 +318,21 @@ def build_run(run_id, label, description, seed, stamp, outcomes_override=None, e
             results.append(row)
     results.sort(key=lambda r: (0 if r["model"] == R1 else 1, r["id"]))
 
-    longest = max((r for r in think_rows.values() if r["outcome"] == "correct"), key=lambda r: r["think_tokens"])["id"]
     meta = dict(run_id=run_id, label=label, description=description, placeholder=True, written=stamp,
                 exported=None, dataset="GSM8K (openai/gsm8k, main, test split)", n_problems=len(problems),
                 instruction="Please reason step by step, and put your final answer within \\boxed{}.", seed=seed,
                 batch_size=12, gpu="Tesla T4", torch=None, transformers=None, models=MODELS)
     bundle = dict(meta=meta, problems=problems, results=results)
     bundle["repetition"] = dict(
-        featured=[dict(model=R1, id=longest, label="correct, its longest output")] +
+        featured=[dict(model=R1, id=30, label="correct, its longest output")] +   # #30 in run_4 (Notebook 03)
                  ([dict(model=R1, id=i, label="cut off, went in circles") for i in (4, 8, 21)] +
                   [dict(model=QWEN, id=i, label="cut off, repeated itself") for i in (21, 37)] if experiments else []),
         maps=rep_maps)
     bundle["value_lanes"] = dict(
         model=R1, problems=lanes,
-        featured=[dict(id=longest, label="correct: the longest correct thinking")] +
-                 ([dict(id=12, label="wrong: switches between 12 and 13"),
-                   dict(id=7, label="wrong: never computes the correct 160"),
+        featured=[dict(id=30, label="correct: its longest thinking")] +
+                 ([dict(id=12, label="wrong: considers the correct 13, answers 12"),
+                   dict(id=7, label="wrong: never states the correct 160 as a result"),
                    dict(id=8, label="cut off: tries many distances, then runs out")] if experiments else []))
     if not experiments:
         return bundle
@@ -402,14 +399,10 @@ if __name__ == "__main__":
     (OUT / "runs.json").unlink(missing_ok=True)
 
     write_bundle(OUT, build_run(
-        "demo_seed_7", "Demo · second seed (synthetic)",
-        "Fully synthetic second run: R1 re-sampled with another seed, Qwen (greedy) unchanged. No Notebook 03 "
-        "experiments, so those sections show how a run with fewer files looks.",
-        seed=7, stamp="2026-11-12 10:05:00", experiments=False,
-        outcomes_override={4: "20", 12: "13", 26: "cut", 33: "68x", 46: "cut"}), make_default=False)
-    write_bundle(OUT, build_run(
         "demo_run_4", "Demo · run_4 outcomes, synthetic metrics",
-        "Outcomes, answers, failure labels, case studies and reworded questions are copied from run_4. Tokens, times, "
-        "positions, repetition, probabilities and the layer read-out are synthetic placeholders.",
+        "Only the outcomes, answers, failure labels, case studies and the rewording results are real (run_4). "
+        "Tokens, times, positions in the thinking, repetition, value lanes, hesitation, early-answering probabilities "
+        "and the layer read-out are SYNTHETIC, and most question texts are placeholders: do not read findings from "
+        "these charts. Section 07 (Phase 2) only shows real exports.",
         seed=42, stamp="2026-11-08 15:40:00"), make_default=True)
     print("Demo data written to", OUT)

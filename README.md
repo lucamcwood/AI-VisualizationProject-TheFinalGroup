@@ -7,8 +7,9 @@ Can a small reasoning model solve grade-school math problems?
 |---|----------|--------------|
 | 01 | [`phase00_setup.ipynb`](notebooks/phase00_setup.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lucamcwood/AI-VisualizationProject-TheFinalGroup/blob/main/notebooks/phase00_setup.ipynb) | Setup + first run: both models (DeepSeek-R1-Distill-Qwen-1.5B and Qwen2.5-Math-1.5B) answer the same GSM8K problems. Runs on a free Colab T4, saves answers to Google Drive and resumes after disconnects. |
 | 02 | [`phase01_without_AI.ipynb`](notebooks/phase01_without_AI.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lucamcwood/AI-VisualizationProject-TheFinalGroup/blob/main/notebooks/phase01_without_AI.ipynb) | Load experiment results from Google Drive and generates the visualizations of the subgroup that did not use AI. |
-| 03 | [`phase01_with_AI_cleaned_up.ipynb`](notebooks/phase01_with_AI_cleaned_up.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lucamcwood/AI-VisualizationProject-TheFinalGroup/blob/main/notebooks/phase01_with_AI_cleaned_up.ipynb) | Visualizations of the AI-aided subgroup: where the two models fail and why (failure types, repetition maps, case studies), what R1's long thinking does (answer timeline, value lanes, hesitation), and two experiments (early answering with the model's confidence and a layer read-out, reworded questions). Reads the run from Google Drive (Colab) or from `data/` (locally). |
+| 03 | [`phase01_with_AI.ipynb`](notebooks/phase01_with_AI.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lucamcwood/AI-VisualizationProject-TheFinalGroup/blob/main/notebooks/phase01_with_AI.ipynb) | Visualizations of the AI-aided subgroup: where the two models fail and why (failure types, repetition maps, case studies), what R1's long thinking does (answer timeline), and two experiments (early answering with the model's confidence and a layer read-out, reworded questions). Reads the run from Google Drive (Colab) or from `data/` (locally). |
 | 04 | [`phase02_without_AI.ipynb`](notebooks/phase02_without_AI.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lucamcwood/AI-VisualizationProject-TheFinalGroup/blob/main/notebooks/phase02_without_AI.ipynb) | Phase 2 (what did the models learn?): compares the hidden states of R1 and Qwen layer by layer (CKA) to show in which layers reasoning training changed the model. |
+| 05 | [`phase02_with_AI.ipynb`](notebooks/phase02_with_AI.ipynb) [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lucamcwood/AI-VisualizationProject-TheFinalGroup/blob/main/notebooks/phase02_with_AI.ipynb) | Phase 2 of the AI-aided pair (when does the answer become detectable?): replays the saved answers through both models and reads every layer (logit lens, last-layer paths, a linear probe, the probability of the whole correct number, uncertainty around restarts, Qwen reading R1's thinking). Only `RUN` needs to be set; its appendix exports the run for the website. |
 
 ## Website
 
@@ -17,8 +18,10 @@ An interactive version of the results lives in [`docs/`](docs/) and is served by
 It is a static site (HTML, CSS, JavaScript, a vendored copy of Plotly.js), with no build step, no backend and no external
 requests. Every chart reads JSON/CSV files from [`docs/data/`](docs/data/).
 
-> The site currently shows **demo data** (a banner says so). `demo_run_4` copies the outcomes, answers, failure labels,
-> case studies and reworded questions of run_4; all other numbers in it are synthetic. Replace it as described below.
+> The site currently shows **demo data** (a banner says so, and every chart built on synthetic numbers is tagged
+> "synthetic data"). `demo_run_4` copies only the outcomes, answers, failure labels, case studies and rewording results
+> of run_4; all other numbers in it are synthetic. Section 07 (Phase 2) shows no demo data at all. Replace the demo with
+> the real run as described below (Notebook 05's appendix does it in one step).
 
 ### Enable GitHub Pages (once)
 
@@ -37,7 +40,11 @@ python -m http.server -d docs 8000      # then open http://localhost:8000
 
 ### Update the site with new Colab results
 
-1. **Export.** At the end of a Colab notebook (after the run is on Drive), add one cell:
+1. **Export.** Easiest: run the **appendix of Notebook 05** (after all its sections). It exports Phase 1 (outcomes,
+   metrics, repetition, value lanes, Notebook 03's experiments if their files are in the run folder), the hand-made
+   labels of run_4 from [`labels_run_4.json`](labels_run_4.json) and the Phase 2 results (`phase2.json`), and offers
+   `web.zip` for download (Colab downloads `export_for_web.py` and `labels_run_4.json` from GitHub, so push them first).
+   Or add one cell at the end of another Colab notebook:
    ```python
    !wget -q -O export_for_web.py https://raw.githubusercontent.com/lucamcwood/AI-VisualizationProject-TheFinalGroup/main/export_for_web.py
    from export_for_web import export_run
@@ -74,6 +81,7 @@ in chart titles and captions are computed from the data.
 | `failures.json`, `cases.json` | failure labels, case studies (optional) | Notebook 03 `FAILURES`, `CASES` |
 | `early_answering.csv`, `logit_lens.json` | Experiment A (optional) | `nb03_early_answering_fine.jsonl` |
 | `rewording.csv` | Experiment B (optional) | `nb03_rewording.jsonl` |
+| `phase2.json` | Phase 2, section 07 (optional): logit lens, paths, probe, whole-number probability, uncertainty, R1 vs. Qwen | Notebook 05 (`nb05_replay/`) |
 
 Sections whose optional files are missing show a short note instead of a chart. `tools/make_demo_data.py` regenerates
 the demo data through the same writer, so it always matches this schema.

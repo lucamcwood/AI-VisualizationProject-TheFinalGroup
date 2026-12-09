@@ -29,7 +29,8 @@
       <a href="#failures"><span>04</span>Failures</a>
       <a href="#thinking"><span>05</span>Thinking</a>
       <a href="#experiments"><span>06</span>Experiments</a>
-      <a href="#findings"><span>07</span>Findings</a>
+      <a href="#inside"><span>07</span>Inside</a>
+      <a href="#findings"><span>08</span>Findings</a>
     </nav>
     <div class="header-tools">
       <select id="run-select" class="select" aria-label="Choose a run" title="Choose a run"></select>
@@ -51,7 +52,8 @@
       <li><a href="#failures"><span>04</span>Where they fail</a></li>
       <li><a href="#thinking"><span>05</span>Inside the thinking</a></li>
       <li><a href="#experiments"><span>06</span>Experiments</a></li>
-      <li><a href="#findings"><span>07</span>Findings</a></li>
+      <li><a href="#inside"><span>07</span>Inside the model</a></li>
+      <li><a href="#findings"><span>08</span>Findings</a></li>
     </ol>
   </nav>
 </div>
@@ -69,7 +71,7 @@
   <section class="hero" id="top">
     <div class="wrap">
       <div class="hero-side">
-        <span class="label">Phase 1 · Vis4AI</span>
+        <span class="label">Phase 1 &amp; 2 · Vis4AI</span>
         <p>How does the model behave? Visualizations of what goes in and what comes out of two 1.5B-parameter math models.</p>
         <p class="muted" id="hero-run"></p>
       </div>
@@ -121,7 +123,7 @@
   <section class="section" id="setup">
     <div class="wrap">
       <div class="section-head">
-        <div class="num"><b>02</b> / 07</div>
+        <div class="num"><b>02</b> / 08</div>
         <div class="head-main">
           <h2>Experimental setup</h2>
           <p>Two models of the same size and the same origin answer the same problems. Each model runs the way its authors recommend.</p>
@@ -160,7 +162,7 @@
   <section class="section" id="comparison">
     <div class="wrap">
       <div class="section-head">
-        <div class="num"><b>03</b> / 07</div>
+        <div class="num"><b>03</b> / 08</div>
         <div class="head-main">
           <h2>Model comparison</h2>
           <p>On average first: how often each model is right, and what it costs in tokens and time. Then one problem at a time. Click any problem to open it.</p>
@@ -252,7 +254,7 @@
   <section class="section" id="failures">
     <div class="wrap">
       <div class="section-head">
-        <div class="num"><b>04</b> / 07</div>
+        <div class="num"><b>04</b> / 08</div>
         <div class="head-main">
           <h2>Where they fail, and why</h2>
           <p>Every failure, read in full and labelled by type, from <em>understanding</em> the question (top) to <em>carrying out</em> the solution (bottom). Then a measurement that checks two of the labels.</p>
@@ -331,7 +333,7 @@
   <section class="section" id="thinking">
     <div class="wrap">
       <div class="section-head">
-        <div class="num"><b>05</b> / 07</div>
+        <div class="num"><b>05</b> / 08</div>
         <div class="head-main">
           <h2>Inside the thinking</h2>
           <p id="thinking-intro">The reasoning model writes long thinking before it answers. We search it for the moments where the correct answer is stated as a result, and for hesitation words. What is all that text for?</p>
@@ -396,7 +398,7 @@
   <section class="section" id="experiments">
     <div class="wrap">
       <div class="section-head">
-        <div class="num"><b>06</b> / 07</div>
+        <div class="num"><b>06</b> / 08</div>
         <div class="head-main">
           <h2>Two experiments</h2>
           <p><b>A · Early answering:</b> cut the saved thinking after 0%, 5%, … 100%, close it and force an answer. <b>B · Rewording:</b> ask the misread and ambiguous questions again, written clearly, with the same correct answer.</p>
@@ -433,7 +435,7 @@
           <div class="figure-head">
             <div>
               <div class="fig-num">FIG 6.3</div>
-              <h3 id="lock-title">Ahead of its own text</h3>
+              <h3 id="lock-title">Ahead of its own text?</h3>
             </div>
           </div>
           <div class="chart" id="chart-lock" style="height:380px"></div>
@@ -467,22 +469,190 @@
     </div>
   </section>
 
-  <!-- ============ 07 FINDINGS ============ -->
+
+  <!-- ============ 07 INSIDE THE MODEL (PHASE 2) ============ -->
+  <section class="section" id="inside">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="num"><b>07</b> / 08</div>
+        <div class="head-main">
+          <h2>Inside the model</h2>
+          <p><b>Phase 2</b> (Notebook 05): the saved answers are fed back into the model that wrote them, and every layer is read along the way. When can the answer be read out, do failed answers look different inside, and what did reasoning training change? These charts only appear for a real export; a demo run has no Phase 2 data.</p>
+        </div>
+      </div>
+
+        <figure class="figure" id="fig-p2-lens">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.1</div>
+              <h3 id="p2-lens-title">Logit lens: the first token of the correct answer, layer by layer</h3>
+            </div>
+          </div>
+          <div class="controls"><label>Problem <select class="select" id="p2-lens-select"></select></label></div>
+          <div class="chart" id="chart-p2-lens" style="height:400px"></div>
+          <p class="caption" id="p2-lens-caption">Every layer read with the model's own output head, along the reasoning. Colour = rank of the first token of the correct answer (strong = rank 1, the model's top choice). Dashed: the correct number is first written. Click to read the problem.</p>
+          <div class="figure-foot"><span>The first token is only the first digit of the number.</span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+
+      <div class="two-up">
+        <figure class="figure" id="fig-p2-detect">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.2</div>
+              <h3 id="p2-detect-title">Detected before it is written?</h3>
+            </div>
+          </div>
+          <div class="chart" id="chart-p2-detect" style="height:380px"></div>
+          <p class="caption" id="p2-detect-caption"></p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+        <figure class="figure" id="fig-p2-paths">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.3</div>
+              <h3>Do failed answers take another path?</h3>
+            </div>
+          </div>
+          <div class="chart" id="chart-p2-paths" style="height:380px"></div>
+          <p class="caption" id="p2-paths-caption"></p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+      </div>
+
+        <figure class="figure" id="fig-p2-probe">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.4</div>
+              <h3>Can a linear probe see the failure coming?</h3>
+            </div>
+          </div>
+          <div class="chart" id="chart-p2-probe" style="height:360px"></div>
+          <p class="caption" id="p2-probe-caption"></p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+
+      <div class="two-up">
+        <figure class="figure" id="fig-p2-number">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.5</div>
+              <h3>When does the model know the whole number?</h3>
+            </div>
+          </div>
+          <div class="chart" id="chart-p2-number" style="height:380px"></div>
+          <p class="caption" id="p2-number-caption">The reasoning is cut at 0%, 5%, … 100%, the answer is forced (<code>The final answer is \boxed{{</code>) and every layer is read: mean probability that the model continues with exactly the correct number.</p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+        <figure class="figure" id="fig-p2-number-final">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.6</div>
+              <h3>The correct number in the last layer</h3>
+            </div>
+          </div>
+          <div class="controls"><label>Show <select class="select" id="p2-number-select"></select></label></div>
+          <div class="chart" id="chart-p2-number-final" style="height:380px"></div>
+          <p class="caption" id="p2-number-final-caption">Mean over the correct and the failed answers, or, for a wrong answer, the correct number against the number the model finally gave: when does the wrong one take over?</p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+      </div>
+
+        <figure class="figure" id="fig-p2-lock">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.7</div>
+              <h3 id="p2-lock-title">Ahead of its own text?</h3>
+            </div>
+          </div>
+          <div class="chart" id="chart-p2-lock" style="height:340px"></div>
+          <p class="caption" id="p2-lock-caption"></p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+
+      <div class="two-up">
+        <figure class="figure" id="fig-p2-entropy">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.8</div>
+              <h3>Is the model unsure before it restarts?</h3>
+            </div>
+          </div>
+          <div class="chart" id="chart-p2-entropy" style="height:360px"></div>
+          <p class="caption" id="p2-entropy-caption"></p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+        <figure class="figure" id="fig-p2-entropy-case">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.9</div>
+              <h3>Uncertainty along one answer</h3>
+            </div>
+          </div>
+          <div class="controls"><label>Answer <select class="select" id="p2-entropy-select"></select></label></div>
+          <div class="chart" id="chart-p2-entropy-case" style="height:360px"></div>
+          <p class="caption" id="p2-entropy-case-caption">Entropy of the next-token prediction along the reasoning (25-token average). Red ticks: restart words. Click the chart to read the problem.</p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+      </div>
+
+      <div class="two-up">
+        <figure class="figure" id="fig-p2-surprise">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.10</div>
+              <h3 id="p2-surprise-title">What did reasoning training change?</h3>
+            </div>
+          </div>
+          <div class="chart" id="chart-p2-surprise" style="height:520px"></div>
+          <p class="caption" id="p2-surprise-caption"></p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+        <figure class="figure" id="fig-p2-surprise-case">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.11</div>
+              <h3>Where R1 departs from its base model</h3>
+            </div>
+          </div>
+          <div class="controls"><label>Problem <select class="select" id="p2-surprise-select"></select></label></div>
+          <div class="chart" id="chart-p2-surprise-case" style="height:520px"></div>
+          <p class="caption" id="p2-surprise-case-caption">R1 minus Qwen along one thinking text (25-token average), with the largest single tokens labelled.</p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+      </div>
+
+        <figure class="figure" id="fig-p2-cka">
+          <div class="figure-head">
+            <div>
+              <div class="fig-num">FIG 7.12</div>
+              <h3>Where do the two models differ while reading the same reasoning?</h3>
+            </div>
+          </div>
+          <div class="chart" id="chart-p2-cka" style="height:340px"></div>
+          <p class="caption" id="p2-cka-caption">Linear CKA per layer between R1 and Qwen while both read R1's thinking (states at 10%, … 100% of the reasoning): 1 = the same arrangement; dashed = baseline with shuffled positions. For comparison, Notebook 04's curve on the question alone, if it was in the run folder.</p>
+          <div class="figure-foot"><span></span><span class="src" data-files="phase2.json"></span></div>
+        </figure>
+    </div>
+  </section>
+
+  <!-- ============ 08 FINDINGS ============ -->
   <section class="section" id="findings">
     <div class="wrap">
       <div class="section-head">
-        <div class="num"><b>07</b> / 07</div>
+        <div class="num"><b>08</b> / 08</div>
         <div class="head-main">
           <h2>Findings</h2>
-          <p>What the reasoning training changes, as observed in run_4 (50 GSM8K problems). Edit this list in <code>docs/index.html</code> when new runs change the story.</p>
+          <p>What the reasoning training changes, as observed in run_4 (50 GSM8K problems): 1–5 from Phase 1 (Notebook 03), 6–7 from Phase 2 (Notebooks 04 and 05). Edit this list in <code>docs/index.html</code> when new runs change the story.</p>
         </div>
       </div>
       <ol class="findings">
         <li><div><h3>The failures are nested.</h3><p>R1-Distill solves every problem its base model solves, plus 3 more. On 50 problems that difference is not statistically secured (sign test p = 0.25), so the rest describes <em>how</em> the models differ, not by how much.</p></div></li>
         <li><div><h3>Reasoning fixes carrying out, not understanding.</h3><p>R1's extra wins are exactly Qwen's made-up code outputs: it does the arithmetic in text. When a question is misread, both models misread it the same way.</p></div></li>
         <li><div><h3>Many hard problems are hard because of their wording.</h3><p>Clearer versions fix 4 of 5 for Qwen and raise R1 from 10 to 17 correct runs out of 20.</p></div></li>
-        <li><div><h3>The thinking does real work, but too much of it.</h3><p>With no thinking R1 is right 12% of the time, with three quarters of it 90%, and the last quarter changes no answer. Often it can answer before the number is written.</p></div></li>
-        <li><div><h3>The two models get stuck differently.</h3><p>Qwen falls into a loop and repeats sentences word for word; R1 goes in circles with new wording, doubts more the longer it thinks, and runs out of tokens.</p></div></li>
+        <li><div><h3>The thinking does real work, but too much of it.</h3><p>With no thinking R1 is right 12% of the time, with three quarters of it 90%, and the last quarter changes no answer.</p></div></li>
+        <li><div><h3>The two models get stuck differently.</h3><p>Qwen falls into a loop and repeats sentences word for word; R1 goes in circles with new wording and runs out of tokens.</p></div></li>
+        <li><div><h3>Reasoning training changed the middle, not the reading.</h3><p>Reading the same question, the two models arrange it almost the same way up to layer 6 and differently from layer 7 on (Notebook 04). Failed questions do not sit somewhere else inside the model, so the failures seem to happen while the answer is written.</p></div></li>
+        <li><div><h3>Failed answers do not look different inside, so far.</h3><p>While they write, correct and failed answers take the same path in the last layer. The first digit of the correct answer is in the top 10 long before it is written in 48 of 50 (R1) and 49 of 50 (Qwen) answers, failed ones included, so this read-out does not show whether the model “has” the answer (Notebook 05). Section 07 tests the whole number and what R1 learned.</p></div></li>
       </ol>
     </div>
   </section>
@@ -492,7 +662,7 @@
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <span class="label">VIS4AI · Phase 1</span>
+        <span class="label">VIS4AI · Phase 1 &amp; 2</span>
         <p class="muted" style="max-width:32ch">A course project on visualizing what small language models do. All results are static files in this repository.</p>
       </div>
       <div>

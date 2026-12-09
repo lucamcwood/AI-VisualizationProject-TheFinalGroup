@@ -346,6 +346,8 @@ code, kbd { font-family: var(--mono); font-size: 0.88em; }
 .section-head + .figure, .two-up > .figure { margin-top: 0; }
 .figure-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-start; justify-content: space-between; }
 .figure-head .fig-num { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.synthetic-tag { margin-left: 8px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--bad); color: var(--bad);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
 .figure h3 { margin: 4px 0 0; font-size: clamp(20px, 2vw, 26px); font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; max-width: 40ch; }
 .figure .caption { color: var(--ink-2); font-size: 15px; max-width: 72ch; margin: 10px 0 0; }
 .figure .takeaway { font-size: 15px; max-width: 72ch; margin: 16px 0 0; padding-left: 14px; border-left: 2px solid var(--accent); }

@@ -56,7 +56,7 @@ export async function loadRun(runId) {
   const meta = await fetchJSON(url("meta.json"));
   const has = new Set(meta.files || []);
   const optional = (file, loader) => (has.has(file) ? loader(url(file)) : Promise.resolve(null));
-  const [problems, results, failures, cases, repetition, lanes, early, lens, reword] = await Promise.all([
+  const [problems, results, failures, cases, repetition, lanes, early, lens, reword, phase2] = await Promise.all([
     fetchJSON(url("problems.json")),
     fetchCSV(url("results.csv")),
     optional("failures.json", fetchJSON),
@@ -66,6 +66,7 @@ export async function loadRun(runId) {
     optional("early_answering.csv", fetchCSV),
     optional("logit_lens.json", fetchJSON),
     optional("rewording.csv", fetchCSV),
+    optional("phase2.json", fetchJSON),
   ]);
 
   const models = meta.models.map((m, index) => ({ ...m, index }));
@@ -93,5 +94,6 @@ export async function loadRun(runId) {
     early,
     lens,
     reword,
+    phase2,
   };
 }

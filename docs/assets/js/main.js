@@ -8,8 +8,11 @@ import { renderComparison } from "./sections/comparison.js";
 import { renderFailures } from "./sections/failures.js";
 import { renderThinking } from "./sections/thinking.js";
 import { renderExperiments } from "./sections/experiments.js";
+import { renderPhase2 } from "./sections/phase2.js";
 
 const select = document.getElementById("run-select");
+// Figures of the demo run that show only copied run_4 data (outcomes, failure labels, case studies, rewording)
+const REAL_IN_DEMO = new Set(["fig-grid", "fig-failtypes", "fig-cases", "fig-reword"]);
 const drawer = createDrawer();
 const ui = { openProblem: (id) => drawer.open(Number(id)) };
 
@@ -65,6 +68,16 @@ async function show(runId) {
   renderFailures(run, ui);
   renderThinking(run, ui);
   renderExperiments(run, ui);
+  renderPhase2(run, ui);
+
+  // A demo run copies only some of run_4; every other figure is tagged so that no one reads findings from it
+  document.querySelectorAll(".synthetic-tag").forEach((el) => el.remove());
+  if (run.meta.placeholder) {
+    document.querySelectorAll("#main figure.figure:not([id^='fig-p2-'])").forEach((fig) => {
+      if (REAL_IN_DEMO.has(fig.id)) return;
+      fig.querySelector(".fig-num")?.append(h("span", { class: "synthetic-tag", title: run.meta.description || "" }, "synthetic data"));
+    });
+  }
 
   // "Data:" links under every figure point at the files the figure reads
   document.querySelectorAll(".src[data-files]").forEach((el) => {
