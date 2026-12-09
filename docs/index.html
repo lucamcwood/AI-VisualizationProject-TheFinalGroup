@@ -642,17 +642,18 @@
         <div class="num"><b>08</b> / 08</div>
         <div class="head-main">
           <h2>Findings</h2>
-          <p>What the reasoning training changes, as observed in run_4 (50 GSM8K problems): 1–5 from Phase 1 (Notebook 03), 6–7 from Phase 2 (Notebooks 04 and 05). Edit this list in <code>docs/index.html</code> when new runs change the story.</p>
+          <p>What the reasoning training changes, as observed in run_4 (50 GSM8K problems): Phase 1 (Notebook 03) with the Phase 2 checks inside the model (Notebooks 04 and 05) added where they apply; 6–8 come from Phase 2. Edit this list in <code>docs/index.html</code> when new runs change the story.</p>
         </div>
       </div>
       <ol class="findings">
         <li><div><h3>The failures are nested.</h3><p>R1-Distill solves every problem its base model solves, plus 3 more. On 50 problems that difference is not statistically secured (sign test p = 0.25), so the rest describes <em>how</em> the models differ, not by how much.</p></div></li>
-        <li><div><h3>Reasoning fixes carrying out, not understanding.</h3><p>R1's extra wins are exactly Qwen's made-up code outputs: it does the arithmetic in text. When a question is misread, both models misread it the same way.</p></div></li>
+        <li><div><h3>Reasoning fixes carrying out, not understanding.</h3><p>R1's extra wins are exactly Qwen's made-up code outputs: it does the arithmetic in text. When a question is misread, both models misread it the same way. Inside, Qwen never prefers the correct number before it writes its made-up result.</p></div></li>
         <li><div><h3>Many hard problems are hard because of their wording.</h3><p>Clearer versions fix 4 of 5 for Qwen and raise R1 from 10 to 17 correct runs out of 20.</p></div></li>
-        <li><div><h3>The thinking does real work, but too much of it.</h3><p>With no thinking R1 is right 12% of the time, with three quarters of it 90%, and the last quarter changes no answer.</p></div></li>
-        <li><div><h3>The two models get stuck differently.</h3><p>Qwen falls into a loop and repeats sentences word for word; R1 goes in circles with new wording and runs out of tokens.</p></div></li>
-        <li><div><h3>Reasoning training changed the middle, not the reading.</h3><p>Reading the same question, the two models arrange it almost the same way up to layer 6 and differently from layer 7 on (Notebook 04). Failed questions do not sit somewhere else inside the model, so the failures seem to happen while the answer is written.</p></div></li>
-        <li><div><h3>Failed answers do not look different inside, so far.</h3><p>While they write, correct and failed answers take the same path in the last layer. The first digit of the correct answer is in the top 10 long before it is written in 48 of 50 (R1) and 49 of 50 (Qwen) answers, failed ones included, so this read-out does not show whether the model “has” the answer (Notebook 05). Section 07 tests the whole number and what R1 learned.</p></div></li>
+        <li><div><h3>The thinking does real work, but too much of it.</h3><p>With no thinking R1 is right 12% of the time, with three quarters of it 90%, and the last quarter changes no answer. Inside, R1 builds the correct number up step by step, and in 21 of 45 answers it is sure of the number before it writes it.</p></div></li>
+        <li><div><h3>The two models get stuck differently.</h3><p>Qwen falls into a loop and repeats sentences word for word; R1 goes in circles with new wording and runs out of tokens. The longer R1 reasons, the more often it restarts (rank correlation 0.41), and its uncertainty jumps <em>after</em> “Wait” or “Hmm”, not before.</p></div></li>
+        <li><div><h3>The answer is readable only at the very end of the network.</h3><p>The whole correct number can be read out only in the last 3–4 of 28 layers. A wrong answer takes over suddenly: in #3 both models first prefer the correct 540, then switch to the misread 180. The first digit alone is in the top 10 early in almost every answer, failed ones included, so it is not a useful read-out.</p></div></li>
+        <li><div><h3>Failed answers are hard to see inside.</h3><p>Correct and failed answers take the same path in the last layer. A linear probe stays at chance for Qwen; for R1 it finds a signal that may come from the length of its failed answers rather than the failure itself.</p></div></li>
+        <li><div><h3>Reasoning training added a way of thinking, not a new way of reading.</h3><p>R1 writes what its base model would also write for 78% of its thinking tokens; the largest differences per word are restart words (“Hmm”, “Alternatively”, “Wait”). While both read the same reasoning, the two models are almost the same in every layer (CKA ≥ 0.87), whereas on the question alone they differ from layer 7 on (Notebook 04): the training changed what the model does next, not how it represents text.</p></div></li>
       </ol>
     </div>
   </section>

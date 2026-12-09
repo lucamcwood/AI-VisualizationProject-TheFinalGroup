@@ -1,12 +1,12 @@
 {
-  "default": "demo_run_4",
+  "default": "run_4_2026-11-08_15-40",
   "runs": [
     {
-      "run_id": "demo_run_4",
-      "label": "Demo · run_4 outcomes, synthetic metrics",
-      "written": "2026-11-08 15:40:00",
+      "run_id": "run_4_2026-11-08_15-40",
+      "label": "run_4 · real data",
+      "written": "2026-11-08 15:40:16",
       "n_problems": 50,
-      "placeholder": true
+      "placeholder": false
     }
   ]
 }
