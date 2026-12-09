@@ -1,8 +1,11 @@
 # AI Interaction Record — Phase I (AI-aided pair)
 
+**AI-aided pair in Phase I:** Adrian Lehrner (k11829259) and Christian Kühberger (k11919229)  
+Without AI in Phase I: Luca Dal Bosco (k1429762) and Nikesh Bhattarai (k12450057)
+
 Record of the important prompts, what the AI suggested, and which suggestions we accepted, modified or rejected and why.
 Tool: Claude Code (Claude Opus 5.5; from entry 9 on Claude Fable 5.2). Entries marked _TODO_ are for the team to fill in.
-The reflection on what worked and what did not is in [`GENAI_REFLECTION.md`](GENAI_REFLECTION.md).
+The reflection on what worked and what did not is in [`ai_reflection_midpoint.md`](../ai_reflection_midpoint.md).
 
 ## 1. Interaction log
 
@@ -17,7 +20,7 @@ The reflection on what worked and what did not is in [`GENAI_REFLECTION.md`](GEN
 | 7 | 2026-11-09 | "How should I continue?", then "think about smart ways to continue" | Proposed next steps; read the outputs of the shared wrong answers and measured where the correct number appears in R1's thinking (after ~35–40%). Proposed: failure types, case studies, answer timeline, early answering, rewording | **Accepted** (asked to build all of it) |
 | 8 | 2026-11-09 | "Build everything in notebook 03, with an interesting story line and nice visualizations" | Read all 17 failed outputs and labelled each with a failure type (with evidence). Extended notebook 03 to 7 sections: outcome grid, failure types, case studies with highlighted quotes, answer timeline, value lanes, hesitation words, and two new experiments (early answering; reworded questions). Ran the experiments **locally on the Apple M3 GPU (MPS)** instead of Colab, and checked every rendered plot. Found and fixed its own mistakes: a plot whose title claimed something the data did not show (replaced by a new design), and false matches when the correct number also appears in the question (now flagged and excluded) | **Accepted** |
 | 9 | 2026-11-10 | "Check the work so far: is there anything you would improve, any visualizations we could still make?", then "do everything you regard as good/helpful" | Reviewed its own notebook 03 and named three weak spots: the hesitation plot (claim rested on 7 problems and was mixed up with thinking length), imprecise tiles in the early-answering plot, and three statements stronger than the data. Fixed them, and added: repetition maps (section 2.1), a finer early-answering experiment (21 cut points, with the probability of the correct answer), a comparison "answer locked in vs. number written" (5.2) and a layer read-out / logit lens (5.3). Ran the new experiment locally on the M3. One finding (R1 gives the correct answer *before* the number is written, in 26 of 41 problems) contradicted a takeaway the AI had written before; it checked the finding against the exact text shown to the model and then replaced the old takeaway | **Accepted** |
-| … | _TODO_ | | | |
+
 
 ## 2. How AI suggestions affected analytical decisions
 
@@ -33,4 +36,4 @@ The reflection on what worked and what did not is in [`GENAI_REFLECTION.md`](GEN
 - **"R1 is better than Qwen" is not claimed as a number.** The AI pointed out that 43 vs 40 correct rests on 3 problems (exact sign test p = 0.25). The notebook now describes *how* the models differ.
 - **Early answering was refined** from 6 to 21 cut points and now also records how sure the model is. This replaced the takeaway "the answer turns correct where the result is written" by a measured one: in 26 of 41 problems R1 answers correctly *before* the number is written.
 - **The layer read-out (logit lens)** only checks the first digit of the answer and is known to be unreliable for early layers; the notebook says so next to the plot.
-- _TODO: decisions made in later notebooks._
+

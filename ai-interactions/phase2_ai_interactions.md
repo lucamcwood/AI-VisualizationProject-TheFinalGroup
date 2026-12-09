@@ -1,9 +1,12 @@
 # AI Interaction Record — Phase II (website)
 
+**AI-aided pair in Phase II:** Luca Dal Bosco (k1429762) and Nikesh Bhattarai (k12450057)  
+Without AI in Phase II: Adrian Lehrner (k11829259) and Christian Kühberger (k11919229). The pairs switched after Phase I.
+
 Record of the important prompts, what the AI suggested, and which suggestions we accepted, modified or rejected and why.
 Tool: Claude Code (Claude Opus 5.5) in VS Code. Entries marked _TODO_ are for the team to fill in.
-The Phase I record is in [`AI_INTERACTION_RECORD_PHASE1.md`](AI_INTERACTION_RECORD_PHASE1.md), the reflection in
-[`GENAI_REFLECTION.md`](GENAI_REFLECTION.md).
+The Phase I record is in [`phase1_ai_interactions.md`](phase1_ai_interactions.md), the reflection in
+[`ai_reflection_midpoint.md`](../ai_reflection_midpoint.md).
 
 ## 1. Interaction log
 
