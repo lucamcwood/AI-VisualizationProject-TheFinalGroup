@@ -1,5 +1,9 @@
 {
- "_about": "Hand-made labels of run_4 from Notebook 03 (failure types, case studies, reworded questions, featured repetition maps and value lanes), in the website's format. export_for_web.py adds them to an export with labels_file=\"labels_run_4.json\".",
+ "_about": "Hand-made labels of run_4 from Notebook 03 (model labels, failure types, case studies, reworded questions, featured repetition maps and value lanes), in the website's format. export_for_web.py adds them to an export with labels_file=\"labels_run_4.json\".",
+ "models": {
+  "r1-distill": "R1-Distill-1.5B",
+  "qwen-math": "Qwen2.5-Math-1.5B"
+ },
  "failures": {
   "types": [
    "misread a number",

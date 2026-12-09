@@ -290,7 +290,7 @@ def export_run(results_dir, out_dir="docs/data", run_id=None, label=None, descri
                            max_new_tokens=cfg.get("max_new_tokens"), stop_after_answer=cfg.get("stop_after_answer"),
                            temperature=float(params["temperature"]) if cfg.get("sampling") and "temperature" in params else None,
                            top_p=float(params["top_p"]) if cfg.get("sampling") and "top_p" in params else None))
-        for a in (k, name, short_label(name), labels.get(k)):
+        for a in (k, name, short_label(name), labels.get(k), hand.get("models", {}).get(k)):
             if a:
                 alias[a] = k
     model_key = lambda m: alias.get(m, m)
